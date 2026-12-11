@@ -11,6 +11,7 @@ class OneTimeCodesServiceProvider extends PackageServiceProvider
     {
         $package
             ->name('laravel-one-time-codes')
-            ->hasConfigFile();
+            ->hasConfigFile()
+            ->hasMigration('create_one_time_codes_table');
     }
 }

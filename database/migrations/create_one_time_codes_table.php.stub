@@ -1,0 +1,38 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create(config()->string('one-time-codes.table'), function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->string('purpose');
+            $table->string('sent_to');
+            $table->string('channel');
+            $table->string('code');
+            $table->unsignedTinyInteger('attempts')->default(0);
+            $table->string('owner_type')->nullable();
+            $table->string('owner_id')->nullable();
+            $table->string('subject_type')->nullable();
+            $table->string('subject_id')->nullable();
+            $table->json('origin_properties')->nullable();
+            $table->timestamp('expires_at');
+            $table->timestamp('consumed_at')->nullable();
+            $table->timestamps();
+
+            $table->index(['purpose', 'sent_to']);
+            $table->index(['owner_type', 'owner_id']);
+            $table->index(['subject_type', 'subject_id']);
+            $table->index('expires_at');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists(config()->string('one-time-codes.table'));
+    }
+};

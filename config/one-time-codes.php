@@ -1,5 +1,17 @@
 <?php
 
-return [
+use Fronx\OneTimeCodes\Models\OneTimeCode;
 
+return [
+    'table' => 'one_time_codes',
+
+    'model' => OneTimeCode::class,
+
+    'length' => 6,
+
+    'lifetime_in_minutes' => 10,
+
+    'max_attempts' => 5,
+
+    'retention_in_days' => 30,
 ];

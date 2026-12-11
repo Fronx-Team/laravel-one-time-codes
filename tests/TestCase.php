@@ -7,6 +7,13 @@ use Orchestra\Testbench\TestCase as Orchestra;
 
 class TestCase extends Orchestra
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        (include __DIR__.'/../database/migrations/create_one_time_codes_table.php.stub')->up();
+    }
+
     /**
      * @return list<class-string>
      */
@@ -15,8 +22,8 @@ class TestCase extends Orchestra
         return [OneTimeCodesServiceProvider::class];
     }
 
-    public function getEnvironmentSetUp($app): void
+    protected function getEnvironmentSetUp($app): void
     {
-        config()->set('database.default', 'testing');
+        $app['config']->set('database.default', 'testing');
     }
 }
