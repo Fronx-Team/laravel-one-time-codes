@@ -2,12 +2,14 @@
 
 namespace Fronx\OneTimeCodes\Models;
 
+use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
 
 /**
  * @property string $id
@@ -46,6 +48,20 @@ class OneTimeCode extends Model
     }
 
     /**
+     * Hash a code the way the column keeps it: peppered with the application key, so a leaked table hands out nothing,
+     * then slow-hashed, so the key alone does not hand out six digits either.
+     */
+    public static function hashCode(string $plainCode): string
+    {
+        return Hash::make(self::pepper($plainCode));
+    }
+
+    public function matches(string $submittedCode): bool
+    {
+        return Hash::check(self::pepper($submittedCode), $this->code);
+    }
+
+    /**
      * Get the model the code belongs to, which stays empty while the code only proves an address.
      *
      * @return MorphTo<Model, $this>
@@ -67,7 +83,7 @@ class OneTimeCode extends Model
 
     public function hasExpired(): bool
     {
-        return $this->expires_at->isPast();
+        return ! $this->expires_at->isFuture();
     }
 
     public function hasBeenConsumed(): bool
@@ -96,6 +112,11 @@ class OneTimeCode extends Model
     public function prunable(): Builder
     {
         return static::query()->where('expires_at', '<', now()->subDays(config()->integer('one-time-codes.retention_in_days')));
+    }
+
+    private static function pepper(string $plainCode): string
+    {
+        return hash_hmac('sha256', $plainCode, app(Encrypter::class)->getKey());
     }
 
     /**
