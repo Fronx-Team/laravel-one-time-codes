@@ -16,5 +16,7 @@ return [
 
     'max_attempts' => 5,
 
+    'enforce_origin' => true,
+
     'retention_in_days' => 30,
 ];

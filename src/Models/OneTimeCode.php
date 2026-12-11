@@ -2,6 +2,7 @@
 
 namespace Fronx\OneTimeCodes\Models;
 
+use BackedEnum;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -59,6 +60,14 @@ class OneTimeCode extends Model
     public function matches(string $submittedCode): bool
     {
         return Hash::check(self::pepper($submittedCode), $this->code);
+    }
+
+    /**
+     * Read the name a purpose or a channel is kept under, which the application may give as a backed enum.
+     */
+    public static function nameOf(string|BackedEnum $purposeOrChannel): string
+    {
+        return $purposeOrChannel instanceof BackedEnum ? (string) $purposeOrChannel->value : $purposeOrChannel;
     }
 
     /**

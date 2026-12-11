@@ -24,8 +24,8 @@ class IssueOneTimeCode
         ?Model $subject = null,
         ?Request $request = null,
     ): OneTimeCode {
-        $purposeName = $this->nameOf($purpose);
-        $channelName = $this->nameOf($channel);
+        $purposeName = OneTimeCode::nameOf($purpose);
+        $channelName = OneTimeCode::nameOf($channel);
 
         $this->retireCodesStillWaitedOn($purposeName, $sentTo);
 
@@ -80,10 +80,5 @@ class IssueOneTimeCode
     private function originPropertiesOf(Request $request): array
     {
         return ['ip' => $request->ip(), 'user_agent' => $request->userAgent()];
-    }
-
-    private function nameOf(string|BackedEnum $value): string
-    {
-        return $value instanceof BackedEnum ? (string) $value->value : $value;
     }
 }
