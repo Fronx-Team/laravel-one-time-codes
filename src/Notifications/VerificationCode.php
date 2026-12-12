@@ -25,10 +25,12 @@ class VerificationCode extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
+        $codeLifetimeInMinutes = config()->integer('one-time-codes.lifetime_in_minutes');
+
         return (new MailMessage)
             ->subject('Your verification code')
             ->line("Your verification code is {$this->plainCode}.")
-            ->line('It expires in '.config()->integer('one-time-codes.lifetime_in_minutes').' minutes.')
+            ->line("It expires in {$codeLifetimeInMinutes} minutes.")
             ->line('If you did not ask for it, you can ignore this message.');
     }
 }
